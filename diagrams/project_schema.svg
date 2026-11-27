@@ -1,0 +1,761 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2880" height="2072" viewBox="0 0 2880 2072" role="img" aria-labelledby="title desc">
+  <title id="title">Схема проекта сервиса объявлений</title>
+  <desc id="desc">Схема из раздела 10 README: вход, онлайн-сервисы, потоки Kafka, фоновые обработчики, обучение, DWH и мониторинг.</desc>
+  <rect width="2880" height="2072" fill="#ffffff" />
+  <defs>
+    <marker id="sync" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#3c516b" />
+    </marker>
+    <marker id="async" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#7b4dab" />
+    </marker>
+  </defs>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <text x="34" y="39" fill="#172b44" font-size="27" font-weight="700" text-anchor="start">Схема проекта сервиса объявлений</text>
+    <line x1="1100" y1="32" x2="1150" y2="32" stroke="#3c516b" stroke-width="2" marker-end="url(#sync)" />
+    <text x="1164" y="39" fill="#172b44" font-size="18" font-weight="400" text-anchor="start">Синхронный вызов: R — чтение, W — запись</text>
+    <line x1="1820" y1="32" x2="1870" y2="32" stroke="#7b4dab" stroke-width="2" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <text x="1884" y="39" fill="#172b44" font-size="18" font-weight="400" text-anchor="start">Поток данных: от источника к обработчику</text>
+    <g id="cluster-ENTRY">
+      <rect x="30" y="69" width="2820" height="183" rx="14" fill="#f4f8ff" stroke="#a6bad6" stroke-width="1.2" />
+      <text x="44" y="99" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Вход</text>
+    </g>
+    <g id="cluster-ONLINE">
+      <rect x="30" y="322" width="2820" height="534" rx="14" fill="#eef5ff" stroke="#a6bad6" stroke-width="1.2" />
+      <text x="44" y="352" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Онлайн-контур</text>
+    </g>
+    <g id="cluster-ACC">
+      <rect x="48" y="374" width="400" height="457" rx="14" fill="#f8fbff" stroke="#a6bad6" stroke-width="1.2" />
+      <text x="62" y="404" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Аккаунты и избранное</text>
+    </g>
+    <g id="cluster-CATALOG">
+      <rect x="456" y="374" width="452" height="457" rx="14" fill="#f8fbff" stroke="#a6bad6" stroke-width="1.2" />
+      <text x="470" y="404" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Объявления и фото</text>
+    </g>
+    <g id="cluster-SEARCH">
+      <rect x="916" y="374" width="262" height="457" rx="14" fill="#f8fbff" stroke="#a6bad6" stroke-width="1.2" />
+      <text x="930" y="404" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Поиск</text>
+    </g>
+    <g id="cluster-RECS">
+      <rect x="1186" y="374" width="641" height="457" rx="14" fill="#f8fbff" stroke="#a6bad6" stroke-width="1.2" />
+      <text x="1200" y="404" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Рекомендации</text>
+    </g>
+    <g id="cluster-CHAT">
+      <rect x="1835" y="374" width="564" height="457" rx="14" fill="#f8fbff" stroke="#a6bad6" stroke-width="1.2" />
+      <text x="1849" y="404" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Чат</text>
+    </g>
+    <g id="cluster-EVENTS">
+      <rect x="2407" y="374" width="425" height="457" rx="14" fill="#f8fbff" stroke="#a6bad6" stroke-width="1.2" />
+      <text x="2421" y="404" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">События клиента</text>
+    </g>
+    <g id="cluster-BUS">
+      <rect x="30" y="1046" width="2820" height="139" rx="14" fill="#fffaf0" stroke="#d4ad72" stroke-width="1.2" />
+      <text x="44" y="1076" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Kafka · общие потоки</text>
+    </g>
+    <g id="cluster-BG">
+      <rect x="30" y="1222" width="2227" height="462" rx="14" fill="#f6f1ff" stroke="#beb0da" stroke-width="1.2" />
+      <text x="44" y="1252" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Фоновые обработчики</text>
+    </g>
+    <g id="cluster-CATALOG_BG">
+      <rect x="49" y="1278" width="878" height="360" rx="14" fill="#fcfaff" stroke="#beb0da" stroke-width="1.2" />
+      <text x="63" y="1308" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Каталог и фото</text>
+    </g>
+    <g id="cluster-FEED_BG">
+      <rect x="944" y="1278" width="875" height="360" rx="14" fill="#fcfaff" stroke="#beb0da" stroke-width="1.2" />
+      <text x="958" y="1308" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Потоковые признаки и история</text>
+    </g>
+    <g id="cluster-CHAT_BG">
+      <rect x="1836" y="1278" width="403" height="360" rx="14" fill="#fcfaff" stroke="#beb0da" stroke-width="1.2" />
+      <text x="1850" y="1308" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Доставка сообщений</text>
+    </g>
+    <g id="cluster-DWH_ZONE">
+      <rect x="2273" y="1222" width="577" height="506" rx="14" fill="#f0fbf7" stroke="#9fcfc0" stroke-width="1.2" />
+      <text x="2287" y="1252" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">DWH и отчёты</text>
+    </g>
+    <g id="cluster-ML">
+      <rect x="886" y="1742" width="938" height="295" rx="14" fill="#f6f1ff" stroke="#beb0da" stroke-width="1.2" />
+      <text x="900" y="1772" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Офлайн-обучение</text>
+    </g>
+    <g id="cluster-MON">
+      <rect x="1836" y="1742" width="1014" height="295" rx="14" fill="#f5f7fa" stroke="#b7c1d0" stroke-width="1.2" />
+      <text x="1850" y="1772" fill="#172b44" font-size="22" font-weight="700" text-anchor="start">Мониторинг</text>
+    </g>
+    <polyline id="edge-0" data-source="CLIENT" data-target="DNS" points="176,148 176,128 360,128 360,120 378,120" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-1" data-source="CLIENT" data-target="VIP" points="320,176 699,176" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-2" data-source="VIP" data-target="IPVS" points="903,176 960,176" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-3" data-source="IPVS" data-target="NGINX" points="1164,176 1232,176" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-4" data-source="NGINX" data-target="ONLINE" points="1360,206 1360,322" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-5" data-source="NGINX" data-target="WEB" points="1482,176 1553,176" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-6" data-source="WEB" data-target="ADS" points="1672,206 1672,416 680,416 680,438" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-7" data-source="CLIENT" data-target="CDN" points="200,148 200,80 2256,80 2256,145" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-8" data-source="CDN" data-target="PHOTO" points="2256,209 2256,232 848,232 848,560 616,560 616,577" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-9" data-source="CLIENT" data-target="PHOTO" points="192,206 192,224 448,224 448,608 507,608" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-10" data-source="AUTH" data-target="MAIN" points="160,497 160,520 248,520 248,632 232,632 232,728 240,728 240,749" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-11" data-source="AUTH" data-target="RED_AUTH" points="229,464 240,464 240,624 336,624 336,645" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-12" data-source="AUTH" data-target="SMS" points="136,497 136,544 152,544 152,565" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-13" data-source="FAV" data-target="MAIN" points="344,497 344,520 440,520 440,728 256,728 256,749" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-14" data-source="FAV" data-target="ADS" points="427,464 518,464" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-15" data-source="ADS" data-target="PG_ADS" points="664,496 664,568 712,568 712,728 600,728 600,749" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-16" data-source="ADS" data-target="RED_CARD" points="835,480 856,480 856,608 816,608 816,627" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-17" data-source="ADS" data-target="PHOTO" points="688,496 688,512 592,512 592,577" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-18" data-source="SEARCH_API" data-target="TEXT_IDX" points="1048,499 1048,749" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-19" data-source="FEED" data-target="VEC_IDX" points="1408,496 1408,728 1312,728 1312,749" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-20" data-source="FEED" data-target="FEATURES" points="1424,496 1424,728 1520,728 1520,749" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-21" data-source="FEED" data-target="RED_FEED" points="1543,480 1560,480 1560,544 1536,544 1536,728 1728,728 1728,749" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-22" data-source="FEED" data-target="ADS" points="1291,464 1272,464 1272,424 856,424 856,456 835,456" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-23" data-source="FEED" data-target="RANK" points="1543,456 1680,456 1680,557" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-24" data-source="MODEL" data-target="RANK" points="1408,1810 1408,1784 1824,1784 1824,832 1832,832 1832,640 1680,640 1680,621" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-25" data-source="CHAT_API" data-target="PG_CHAT" points="2008,497 2008,728 2184,728 2184,749" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-26" data-source="CHAT_API" data-target="MSG_HIST" points="1968,497 1968,728 1944,728 1944,749" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-27" data-source="CHAT_API" data-target="RED_CHAT" points="2107,464 2128,464 2128,656 2189,656" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-28" data-source="WS" data-target="RED_CHAT" points="2280,497 2280,608 2288,608 2288,629" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-29" data-source="CHAT_API" data-target="K_CHAT" points="1992,497 1992,520 2056,520 2056,1080 1976,1080 1976,1102" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-30" data-source="EVENT_API" data-target="K_REC" points="2624,497 2624,1032 1440,1032 1440,1102" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-31" data-source="PG_ADS" data-target="CDC" points="720,784 736,784 736,952 1014,952" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-32" data-source="MAIN" data-target="CDC" points="392,784 408,784 408,968 1014,968" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-33" data-source="PG_CHAT" data-target="CDC" points="2070,784 2056,784 2056,824 1832,824 1832,968 1291,968" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-34" data-source="CDC" data-target="K_AD" points="1144,1001 1144,1024 592,1024 592,1102" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-35" data-source="CDC" data-target="K_PHOTO" points="1014,984 992,984 992,1088 224,1088 224,1102" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-36" data-source="CDC" data-target="K_CDC" points="1160,1001 1160,1080 992,1080 992,1102" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-37" data-source="K_AD" data-target="INDEXER" points="584,1163 584,1328 504,1328 504,1346" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-38" data-source="K_AD" data-target="AD_FEATURES" points="704,1120 720,1120 720,1336 960,1336 960,1376 982,1376" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-39" data-source="K_AD" data-target="INVALIDATE" points="600,1163 600,1184 768,1184 768,1346" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-40" data-source="INDEXER" data-target="TEXT_IDX" points="520,1346 520,1176 712,1176 712,832 1056,832 1056,813" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-41" data-source="RECONCILE" data-target="PG_ADS" points="416,1520 416,1504 376,1504 376,1336 472,1336 472,832 600,832 600,813" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-42" data-source="RECONCILE" data-target="TEXT_IDX" points="440,1520 440,1504 648,1504 648,1328 824,1328 824,840 1040,840 1040,813" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-43" data-source="INVALIDATE" data-target="RED_CARD" points="784,1346 784,704 816,704 816,688" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-44" data-source="AD_FEATURES" data-target="FEATURES" points="1128,1346 1128,1320 1328,1320 1328,1176 1312,1176 1312,848 1504,848 1504,817" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-45" data-source="AD_FEATURES" data-target="VEC_IDX" points="1104,1346 1104,1328 1320,1328 1320,840 1296,840 1296,817" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-46" data-source="MODEL" data-target="AD_FEATURES" points="1368,1810 1368,1424 1120,1424 1120,1407" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-47" data-source="K_PHOTO" data-target="PHOTO_WORKER" points="224,1163 224,1184 312,1184 312,1320 160,1320 160,1346" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-48" data-source="PHOTO_WORKER" data-target="PHOTO" points="200,1346 200,1328 464,1328 464,664 600,664 600,647" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-49" data-source="PHOTO_WORKER" data-target="PG_ADS" points="184,1346 184,1336 384,1336 384,840 576,840 576,813" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-50" data-source="K_CHAT" data-target="MESSAGE_WORKER" points="1976,1163 1976,1184 2096,1184 2096,1328 2008,1328 2008,1346" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-51" data-source="MESSAGE_WORKER" data-target="MSG_HIST" points="1984,1346 1984,1328 1840,1328 1840,832 1944,832 1944,812" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-52" data-source="MESSAGE_WORKER" data-target="PG_CHAT" points="2024,1346 2024,1320 2184,1320 2184,812" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-53" data-source="MESSAGE_WORKER" data-target="RED_CHAT" points="2064,1346 2064,1336 2112,1336 2112,824 2304,824 2304,704 2288,704 2288,685" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-54" data-source="MESSAGE_WORKER" data-target="WS" points="2048,1346 2048,1328 2248,1328 2248,832 2400,832 2400,520 2264,520 2264,497" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-55" data-source="MESSAGE_WORKER" data-target="PUSH" points="2024,1409 2024,1488 2048,1488 2048,1505" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-56" data-source="K_REC" data-target="USER_FEATURES" points="1432,1163 1432,1328 1408,1328 1408,1346" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-57" data-source="USER_FEATURES" data-target="FEATURES" points="1424,1346 1424,1176 1560,1176 1560,840 1528,840 1528,817" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-58" data-source="MODEL" data-target="USER_FEATURES" points="1384,1810 1384,1424 1416,1424 1416,1407" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-59" data-source="K_REC" data-target="EVENT_LOADER" points="1448,1163 1448,1184 1688,1184 1688,1346" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-60" data-source="K_AD" data-target="EVENT_LOADER" points="704,1136 832,1136 832,1280 1560,1280 1560,1376 1572,1376" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-61" data-source="EVENT_LOADER" data-target="EVENTS_DB" points="1688,1407 1688,1480 1664,1480 1664,1499" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-62" data-source="INDEXER" data-target="K_DLQ" points="635,1376 648,1376 648,1192 2392,1192 2392,1120 2412,1120" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-63" data-source="PHOTO_WORKER" data-target="K_DLQ" points="297,1376 320,1376 320,1432 2256,1432 2256,1144 2412,1144" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-64" data-source="EVENTS_DB" data-target="TRAIN" points="1544,1528 1224,1528 1224,1824 1206,1824" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-65" data-source="TRAIN" data-target="MODEL" points="1206,1848 1240,1848 1240,1840 1260,1840" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-66" data-source="MODEL" data-target="EMBED" points="1384,1873 1384,1928 1408,1928 1408,1947" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-67" data-source="PG_ADS" data-target="EMBED" points="616,813 616,1080 816,1080 816,1320 968,1320 968,1744 1216,1744 1216,1920 1368,1920 1368,1947" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-68" data-source="EMBED" data-target="VEC_IDX" points="1384,1947 1384,1928 1248,1928 1248,1416 1264,1416 1264,1336 1336,1336 1336,1184 1304,1184 1304,832 1320,832 1320,817" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-69" data-source="EVENTS_DB" data-target="LISTS" points="1664,1562 1664,1776 1672,1776 1672,1797" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-70" data-source="LISTS" data-target="RED_FEED" points="1696,1797 1696,1776 1808,1776 1808,840 1728,840 1728,817" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-71" data-source="K_CDC" data-target="DWH_LOADER" points="1139,1136 1160,1136 1160,1248 2264,1248 2264,1360 2406,1360" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-72" data-source="K_AD" data-target="DWH_LOADER" points="704,1144 800,1144 800,1272 2240,1272 2240,1368 2406,1368" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-73" data-source="K_REC" data-target="DWH_LOADER" points="1546,1136 1568,1136 1568,1176 2272,1176 2272,1384 2406,1384" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-74" data-source="K_CHAT" data-target="DWH_LOADER" points="2100,1136 2120,1136 2120,1336 2384,1336 2384,1392 2406,1392" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-75" data-source="DWH_LOADER" data-target="DWH_DB" points="2560,1407 2560,1480 2568,1480 2568,1497" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-76" data-source="BI" data-target="DWH_DB" points="2568,1633 2568,1565" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-77" data-source="ONLINE" data-target="PROM" points="2304,856 2304,872 2280,872 2280,1864 2312,1864 2312,1890" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-78" data-source="BG" data-target="PROM" points="2232,1684 2232,1872 2296,1872 2296,1890" fill="none" stroke="#7b4dab" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#async)" stroke-dasharray="8 5" />
+    <polyline id="edge-79" data-source="GRAF" data-target="PROM" points="2092,1920 2183,1920" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <polyline id="edge-80" data-source="PROM" data-target="ALERT" points="2425,1920 2504,1920" fill="none" stroke="#3c516b" stroke-width="1.85" opacity=".90" stroke-linejoin="round" marker-end="url(#sync)" />
+    <g id="node-CLIENT" aria-label="Клиент: веб / мобильное приложение">
+      <rect x="56" y="148" width="264" height="58" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="188.0" y="173.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Клиент: веб / мобильное</text>
+      <text x="188.0" y="192.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">приложение</text>
+    </g>
+    <g id="node-DNS" aria-label="PowerDNS / GeoDNS — выбор доступного ДЦ">
+      <rect x="378" y="93" width="255" height="61" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="505.5" y="119.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">PowerDNS / GeoDNS</text>
+      <text x="505.5" y="138.5" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">выбор доступного ДЦ</text>
+    </g>
+    <g id="node-VIP" aria-label="VIP / VRRP — резервирование адреса">
+      <rect x="699" y="148" width="204" height="58" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="801.0" y="173.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">VIP / VRRP</text>
+      <text x="801.0" y="192.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">резервирование адреса</text>
+    </g>
+    <g id="node-IPVS" aria-label="IPVS · L4 — распределение TCP">
+      <rect x="960" y="148" width="204" height="58" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="1062.0" y="173.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">IPVS · L4</text>
+      <text x="1062.0" y="192.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">распределение TCP</text>
+    </g>
+    <g id="node-NGINX" aria-label="NGINX · L7 — TLS и маршрутизация">
+      <rect x="1232" y="148" width="250" height="58" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="1357.0" y="173.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">NGINX · L7</text>
+      <text x="1357.0" y="192.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">TLS и маршрутизация</text>
+    </g>
+    <g id="node-WEB" aria-label="Next.js — серверный рендеринг">
+      <rect x="1553" y="148" width="239" height="58" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="1672.5" y="173.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Next.js</text>
+      <text x="1672.5" y="192.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">серверный рендеринг</text>
+    </g>
+    <g id="node-CDN" aria-label="CDN / Anycast — кэш фото и статики">
+      <rect x="2100" y="145" width="306" height="64" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="2253.0" y="173.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">CDN / Anycast</text>
+      <text x="2253.0" y="192.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">кэш фото и статики</text>
+    </g>
+    <g id="node-AUTH" aria-label="Auth API — вход и сессии">
+      <rect x="67" y="439" width="162" height="58" rx="8" fill="#eff6ff" stroke="#2a5d9c" stroke-width="1.5" />
+      <text x="148.0" y="464.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Auth API</text>
+      <text x="148.0" y="483.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">вход и сессии</text>
+    </g>
+    <g id="node-FAV" aria-label="Favorites API — пользователь и объявления">
+      <rect x="255" y="439" width="172" height="58" rx="8" fill="#eff6ff" stroke="#2a5d9c" stroke-width="1.5" />
+      <text x="341.0" y="454.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Favorites API</text>
+      <text x="341.0" y="473.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">пользователь и</text>
+      <text x="341.0" y="492.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">объявления</text>
+    </g>
+    <g id="node-SMS" aria-label="SMS-провайдер">
+      <rect x="71" y="565" width="158" height="48" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="150.0" y="595.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">SMS-провайдер</text>
+    </g>
+    <g id="node-MAIN" aria-label="PostgreSQL main — users, sessions, favorites, справочники">
+      <rect x="104" y="749" width="288" height="64" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="248.0" y="767.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">PostgreSQL main</text>
+      <text x="248.0" y="786.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">users, sessions, favorites,</text>
+      <text x="248.0" y="805.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">справочники</text>
+    </g>
+    <g id="node-RED_AUTH" aria-label="Redis · SMS-коды">
+      <rect x="246" y="645" width="180" height="53" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="336.0" y="667.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Redis ·</text>
+      <text x="336.0" y="686.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">SMS-коды</text>
+    </g>
+    <g id="node-ADS" aria-label="Ads API — карточки, публикация, загрузка фото">
+      <rect x="518" y="438" width="317" height="58" rx="8" fill="#eff6ff" stroke="#2a5d9c" stroke-width="1.5" />
+      <text x="676.5" y="463.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Ads API</text>
+      <text x="676.5" y="482.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">карточки, публикация, загрузка фото</text>
+    </g>
+    <g id="node-PG_ADS" aria-label="PostgreSQL ads — ads, ad_photos, ad_outbox">
+      <rect x="479" y="749" width="241" height="64" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="599.5" y="777.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">PostgreSQL ads</text>
+      <text x="599.5" y="796.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">ads, ad_photos, ad_outbox</text>
+    </g>
+    <g id="node-RED_CARD" aria-label="Redis · кэш деталей карточек">
+      <rect x="732" y="627" width="164" height="61" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="814.0" y="643.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Redis · кэш</text>
+      <text x="814.0" y="662.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">деталей</text>
+      <text x="814.0" y="681.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">карточек</text>
+    </g>
+    <g id="node-PHOTO" aria-label="Ceph S3 · оригиналы и версии фото">
+      <rect x="507" y="577" width="192" height="70" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="603.0" y="598.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Ceph S3 ·</text>
+      <text x="603.0" y="617.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">оригиналы и</text>
+      <text x="603.0" y="636.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">версии фото</text>
+    </g>
+    <g id="node-SEARCH_API" aria-label="Search API — запрос и фильтры">
+      <rect x="943" y="439" width="212" height="60" rx="8" fill="#eff6ff" stroke="#2a5d9c" stroke-width="1.5" />
+      <text x="1049.0" y="465.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Search API</text>
+      <text x="1049.0" y="484.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">запрос и фильтры</text>
+    </g>
+    <g id="node-TEXT_IDX" aria-label="OpenSearch · search_index — текст и данные карточек">
+      <rect x="929" y="749" width="237" height="64" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="1047.5" y="767.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">OpenSearch ·</text>
+      <text x="1047.5" y="786.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">search_index</text>
+      <text x="1047.5" y="805.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">текст и данные карточек</text>
+    </g>
+    <g id="node-FEED" aria-label="Feed API — отбор и пагинация">
+      <rect x="1291" y="438" width="252" height="58" rx="8" fill="#eff6ff" stroke="#2a5d9c" stroke-width="1.5" />
+      <text x="1417.0" y="463.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Feed API</text>
+      <text x="1417.0" y="482.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">отбор и пагинация</text>
+    </g>
+    <g id="node-RANK" aria-label="CatBoost Ranker · CPU — оценка кандидатов">
+      <rect x="1550" y="557" width="264" height="64" rx="8" fill="#eff6ff" stroke="#2a5d9c" stroke-width="1.5" />
+      <text x="1682.0" y="585.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">CatBoost Ranker · CPU</text>
+      <text x="1682.0" y="604.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">оценка кандидатов</text>
+    </g>
+    <g id="node-VEC_IDX" aria-label="OpenSearch · ad_vectors — ANN / HNSW">
+      <rect x="1219" y="749" width="180" height="68" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="1309.0" y="769.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">OpenSearch ·</text>
+      <text x="1309.0" y="788.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">ad_vectors</text>
+      <text x="1309.0" y="807.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">ANN / HNSW</text>
+    </g>
+    <g id="node-FEATURES" aria-label="Tarantool — признаки и векторы пользователей">
+      <rect x="1419" y="749" width="198" height="68" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="1518.0" y="769.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Tarantool</text>
+      <text x="1518.0" y="788.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">признаки и векторы</text>
+      <text x="1518.0" y="807.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">пользователей</text>
+    </g>
+    <g id="node-RED_FEED" aria-label="Redis · лента — кэш, популярное и кандидаты ALS">
+      <rect x="1635" y="749" width="185" height="68" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="1727.5" y="769.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Redis · лента</text>
+      <text x="1727.5" y="788.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">кэш, популярное и</text>
+      <text x="1727.5" y="807.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">кандидаты ALS</text>
+    </g>
+    <g id="node-CHAT_API" aria-label="Chat API — приём и история">
+      <rect x="1876" y="439" width="231" height="58" rx="8" fill="#eff6ff" stroke="#2a5d9c" stroke-width="1.5" />
+      <text x="1991.5" y="464.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Chat API</text>
+      <text x="1991.5" y="483.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">приём и история</text>
+    </g>
+    <g id="node-WS" aria-label="WebSocket-шлюз — связь с клиентом">
+      <rect x="2160" y="439" width="227" height="58" rx="8" fill="#eff6ff" stroke="#2a5d9c" stroke-width="1.5" />
+      <text x="2273.5" y="464.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">WebSocket-шлюз</text>
+      <text x="2273.5" y="483.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">связь с клиентом</text>
+    </g>
+    <g id="node-MSG_HIST" aria-label="Cassandra — история сообщений">
+      <rect x="1846" y="749" width="199" height="63" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="1945.5" y="776.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Cassandra</text>
+      <text x="1945.5" y="795.5" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">история сообщений</text>
+    </g>
+    <g id="node-PG_CHAT" aria-label="PostgreSQL chats — диалоги, участники, квитанции">
+      <rect x="2070" y="749" width="225" height="63" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="2182.5" y="766.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">PostgreSQL chats</text>
+      <text x="2182.5" y="785.5" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">диалоги, участники,</text>
+      <text x="2182.5" y="804.5" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">квитанции</text>
+    </g>
+    <g id="node-RED_CHAT" aria-label="Redis · dedup и online">
+      <rect x="2189" y="629" width="196" height="56" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="2287.0" y="653.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Redis · dedup и</text>
+      <text x="2287.0" y="672.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">online</text>
+    </g>
+    <g id="node-EVENT_API" aria-label="Events API — пакеты показов и действий">
+      <rect x="2467" y="439" width="313" height="58" rx="8" fill="#eff6ff" stroke="#2a5d9c" stroke-width="1.5" />
+      <text x="2623.5" y="464.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Events API</text>
+      <text x="2623.5" y="483.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">пакеты показов и действий</text>
+    </g>
+    <g id="node-CDC" aria-label="Debezium — CDC и outbox">
+      <rect x="1014" y="938" width="277" height="63" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="1152.5" y="965.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Debezium</text>
+      <text x="1152.5" y="984.5" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">CDC и outbox</text>
+    </g>
+    <g id="node-K_PHOTO" aria-label="Задания обработки фото">
+      <rect x="80" y="1102" width="290" height="61" rx="8" fill="#fff7ed" stroke="#a55417" stroke-width="1.5" />
+      <text x="225.0" y="1138.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Задания обработки фото</text>
+    </g>
+    <g id="node-K_AD" aria-label="ad-changes">
+      <rect x="481" y="1102" width="223" height="61" rx="8" fill="#fff7ed" stroke="#a55417" stroke-width="1.5" />
+      <text x="592.5" y="1138.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">ad-changes</text>
+    </g>
+    <g id="node-K_CDC" aria-label="CDC · изменения справочников DWH">
+      <rect x="842" y="1102" width="297" height="61" rx="8" fill="#fff7ed" stroke="#a55417" stroke-width="1.5" />
+      <text x="990.5" y="1128.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">CDC · изменения</text>
+      <text x="990.5" y="1147.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">справочников DWH</text>
+    </g>
+    <g id="node-K_REC" aria-label="rec-events">
+      <rect x="1333" y="1102" width="213" height="61" rx="8" fill="#fff7ed" stroke="#a55417" stroke-width="1.5" />
+      <text x="1439.5" y="1138.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">rec-events</text>
+    </g>
+    <g id="node-K_CHAT" aria-label="message-delivery">
+      <rect x="1848" y="1102" width="252" height="61" rx="8" fill="#fff7ed" stroke="#a55417" stroke-width="1.5" />
+      <text x="1974.0" y="1138.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">message-delivery</text>
+    </g>
+    <g id="node-K_DLQ" aria-label="DLQ · топик ошибок">
+      <rect x="2412" y="1102" width="307" height="61" rx="8" fill="#fff7ed" stroke="#a55417" stroke-width="1.5" />
+      <text x="2565.5" y="1138.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">DLQ · топик ошибок</text>
+    </g>
+    <g id="node-PHOTO_WORKER" aria-label="Воркер фото · libvips">
+      <rect x="67" y="1346" width="230" height="62" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="182.0" y="1383.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Воркер фото · libvips</text>
+    </g>
+    <g id="node-RECONCILE" aria-label="CronJob сверки">
+      <rect x="315" y="1520" width="224" height="59" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="427.0" y="1555.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">CronJob сверки</text>
+    </g>
+    <g id="node-INDEXER" aria-label="Индексатор поиска">
+      <rect x="391" y="1346" width="244" height="62" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="513.0" y="1383.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Индексатор поиска</text>
+    </g>
+    <g id="node-INVALIDATE" aria-label="Сброс кэша карточек">
+      <rect x="658" y="1346" width="239" height="62" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="777.5" y="1383.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Сброс кэша карточек</text>
+    </g>
+    <g id="node-AD_FEATURES" aria-label="Обработчик признаков объявления">
+      <rect x="982" y="1346" width="270" height="61" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="1117.0" y="1372.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Обработчик признаков</text>
+      <text x="1117.0" y="1391.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">объявления</text>
+    </g>
+    <g id="node-USER_FEATURES" aria-label="Обработчик признаков пользователя">
+      <rect x="1277" y="1346" width="274" height="61" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="1414.0" y="1372.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Обработчик признаков</text>
+      <text x="1414.0" y="1391.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">пользователя</text>
+    </g>
+    <g id="node-EVENT_LOADER" aria-label="Загрузчик истории для ML">
+      <rect x="1572" y="1346" width="228" height="61" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="1686.0" y="1372.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Загрузчик истории</text>
+      <text x="1686.0" y="1391.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">для ML</text>
+    </g>
+    <g id="node-EVENTS_DB" aria-label="ClickHouse Events — история для обучения">
+      <rect x="1544" y="1499" width="246" height="63" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="1667.0" y="1526.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">ClickHouse Events</text>
+      <text x="1667.0" y="1545.5" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">история для обучения</text>
+    </g>
+    <g id="node-MESSAGE_WORKER" aria-label="Воркер чата — запись, затем доставка">
+      <rect x="1900" y="1346" width="254" height="63" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="2027.0" y="1373.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Воркер чата</text>
+      <text x="2027.0" y="1392.5" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">запись, затем доставка</text>
+    </g>
+    <g id="node-PUSH" aria-label="Push-провайдер">
+      <rect x="1945" y="1505" width="202" height="55" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="2046.0" y="1538.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Push-провайдер</text>
+    </g>
+    <g id="node-DWH_LOADER" aria-label="Загрузчик DWH — события и справочники">
+      <rect x="2406" y="1346" width="301" height="61" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="2556.5" y="1372.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Загрузчик DWH</text>
+      <text x="2556.5" y="1391.5" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">события и справочники</text>
+    </g>
+    <g id="node-DWH_DB" aria-label="ClickHouse DWH — staging → факты и измерения → витрины">
+      <rect x="2406" y="1497" width="324" height="68" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="2568.0" y="1517.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">ClickHouse DWH</text>
+      <text x="2568.0" y="1536.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">staging → факты и измерения →</text>
+      <text x="2568.0" y="1555.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">витрины</text>
+    </g>
+    <g id="node-BI" aria-label="Аналитики / BI — запросы через chproxy">
+      <rect x="2444" y="1633" width="244" height="60" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="2566.0" y="1659.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Аналитики / BI</text>
+      <text x="2566.0" y="1678.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">запросы через chproxy</text>
+    </g>
+    <g id="node-TRAIN" aria-label="Обучение — Two-Tower на GPU, CatBoost на CPU">
+      <rect x="926" y="1803" width="280" height="63" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="1066.0" y="1820.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Обучение</text>
+      <text x="1066.0" y="1839.5" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">Two-Tower на GPU, CatBoost на</text>
+      <text x="1066.0" y="1858.5" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">CPU</text>
+    </g>
+    <g id="node-MODEL" aria-label="Ceph S3 · версии моделей">
+      <rect x="1260" y="1810" width="249" height="63" rx="20" fill="#ecfdf5" stroke="#167564" stroke-width="1.5" />
+      <text x="1384.5" y="1837.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Ceph S3 · версии</text>
+      <text x="1384.5" y="1856.5" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">моделей</text>
+    </g>
+    <g id="node-EMBED" aria-label="Пакетный пересчёт — векторов объявлений">
+      <rect x="1274" y="1947" width="222" height="60" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="1385.0" y="1973.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Пакетный пересчёт</text>
+      <text x="1385.0" y="1992.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">векторов объявлений</text>
+    </g>
+    <g id="node-LISTS" aria-label="Популярное и кандидаты ALS">
+      <rect x="1571" y="1797" width="223" height="72" rx="8" fill="#f5f3ff" stroke="#6845a5" stroke-width="1.5" />
+      <text x="1682.5" y="1829.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Популярное и</text>
+      <text x="1682.5" y="1848.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">кандидаты ALS</text>
+    </g>
+    <g id="node-PROM" aria-label="Prometheus — ошибки, задержка, lag">
+      <rect x="2183" y="1890" width="242" height="64" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="2304.0" y="1918.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Prometheus</text>
+      <text x="2304.0" y="1937.0" fill="#455a73" font-size="16" font-weight="400" text-anchor="middle">ошибки, задержка, lag</text>
+    </g>
+    <g id="node-GRAF" aria-label="Grafana">
+      <rect x="1931" y="1890" width="161" height="64" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="2011.5" y="1928.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Grafana</text>
+    </g>
+    <g id="node-ALERT" aria-label="Alertmanager">
+      <rect x="2504" y="1890" width="225" height="64" rx="8" fill="#ffffff" stroke="#8194ac" stroke-width="1.5" />
+      <text x="2616.5" y="1928.0" fill="#142941" font-size="19" font-weight="700" text-anchor="middle">Alertmanager</text>
+    </g>
+    <g id="label-0">
+      <rect x="202.50" y="102.50" width="131.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="268.00" y="119.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">DNS: адрес ДЦ</text>
+    </g>
+    <g id="label-1">
+      <rect x="380.50" y="178.50" width="258.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="509.50" y="195.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">HTTPS / WSS в выбранный ДЦ</text>
+    </g>
+    <g id="label-4">
+      <rect x="1126.00" y="252.50" width="227.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1239.50" y="269.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">маршрут по домену и пути</text>
+    </g>
+    <g id="label-5">
+      <rect x="1422.50" y="115.50" width="190.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1517.50" y="132.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">HTTPS: веб-страницы</text>
+    </g>
+    <g id="label-6">
+      <rect x="1472.80" y="390.50" width="200.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1572.80" y="407.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: данные объявлений</text>
+    </g>
+    <g id="label-7">
+      <rect x="1150.50" y="54.50" width="155.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1228.00" y="71.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: фото и статика</text>
+    </g>
+    <g id="label-8">
+      <rect x="1851.90" y="206.50" width="245.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1974.40" y="223.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: версии фото при промахе</text>
+    </g>
+    <g id="label-9">
+      <rect x="186.00" y="289.30" width="255.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="313.50" y="305.80" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: PUT по подписанному URL</text>
+    </g>
+    <g id="label-10">
+      <rect x="48.02" y="668.50" width="176.98" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="136.51" y="685.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R/W: аккаунт, сессия</text>
+    </g>
+    <g id="label-11">
+      <rect x="263.00" y="532.50" width="169.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="347.50" y="549.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R/W: код и попытки</text>
+    </g>
+    <g id="label-12">
+      <rect x="79.00" y="518.50" width="130.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="144.00" y="535.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">отправить код</text>
+    </g>
+    <g id="label-13">
+      <rect x="293.50" y="702.50" width="109.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="348.00" y="719.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R/W: список</text>
+    </g>
+    <g id="label-14">
+      <rect x="397.50" y="501.50" width="150.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="472.50" y="518.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: карточки по ID</text>
+    </g>
+    <g id="label-15">
+      <rect x="544.50" y="702.50" width="223.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="656.00" y="719.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R/W: статус и метаданные</text>
+    </g>
+    <g id="label-16">
+      <rect x="743.50" y="582.50" width="185.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="836.00" y="599.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R/W: детали карточки</text>
+    </g>
+    <g id="label-17">
+      <rect x="555.00" y="514.50" width="170.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="640.00" y="531.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: HEAD оригинала</text>
+    </g>
+    <g id="label-18">
+      <rect x="871.02" y="537.50" width="169.98" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="956.01" y="554.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: текст и фильтры</text>
+    </g>
+    <g id="label-19">
+      <rect x="1183.00" y="600.50" width="218.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1292.00" y="617.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: ближайшие кандидаты</text>
+    </g>
+    <g id="label-20">
+      <rect x="1232.00" y="639.94" width="169.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1316.50" y="656.44" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: признаки пачкой</text>
+    </g>
+    <g id="label-21">
+      <rect x="1531.50" y="702.50" width="201.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1632.00" y="719.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: кандидаты; R/W: кэш</text>
+    </g>
+    <g id="label-22">
+      <rect x="1186.50" y="501.50" width="190.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1281.50" y="518.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: карточки и статусы</text>
+    </g>
+    <g id="label-23">
+      <rect x="1555.30" y="430.50" width="222.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1666.30" y="447.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">gRPC: оценки кандидатов</text>
+    </g>
+    <g id="label-24">
+      <rect x="1461.78" y="1758.50" width="167.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1545.28" y="1775.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: загрузка модели</text>
+    </g>
+    <g id="label-25">
+      <rect x="1763.00" y="508.60" width="202.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1864.00" y="525.10" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R/W: диалоги и отметки</text>
+    </g>
+    <g id="label-26">
+      <rect x="1866.00" y="702.50" width="180.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1956.00" y="719.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: страница истории</text>
+    </g>
+    <g id="label-27">
+      <rect x="2076.00" y="595.50" width="165.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2158.50" y="612.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R/W: ключ повтора</text>
+    </g>
+    <g id="label-28">
+      <rect x="2118.00" y="541.00" width="155.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2195.50" y="557.50" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R/W: присутствие</text>
+    </g>
+    <g id="label-29">
+      <rect x="2063.00" y="693.30" width="212.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2169.00" y="709.80" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">W: сообщение по chat_id</text>
+    </g>
+    <g id="label-30">
+      <rect x="1593.30" y="1006.50" width="167.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1676.80" y="1023.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">W: пачка по user_id</text>
+    </g>
+    <g id="label-31">
+      <rect x="853.77" y="926.50" width="136.98" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="922.26" y="943.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: WAL / outbox</text>
+    </g>
+    <g id="label-32">
+      <rect x="529.99" y="942.50" width="155.98" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="607.98" y="959.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: WAL аккаунтов</text>
+    </g>
+    <g id="label-33">
+      <rect x="1394.04" y="942.50" width="150.98" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1469.53" y="959.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: WAL диалогов</text>
+    </g>
+    <g id="label-34">
+      <rect x="940.00" y="1004.91" width="197.00" height="22.999999999999886" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1038.50" y="1021.41" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">W: версия объявления</text>
+    </g>
+    <g id="label-35">
+      <rect x="787.00" y="1042.18" width="198.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="886.00" y="1058.68" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">W: задание по photo_id</text>
+    </g>
+    <g id="label-36">
+      <rect x="1005.20" y="1054.50" width="276.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1143.20" y="1071.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">W: изменения для справочников</text>
+    </g>
+    <g id="label-37">
+      <rect x="478.00" y="1302.50" width="132.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="544.00" y="1319.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: обновления</text>
+    </g>
+    <g id="label-38">
+      <rect x="592.00" y="1216.50" width="121.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="652.50" y="1233.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: изменения</text>
+    </g>
+    <g id="label-39">
+      <rect x="827.00" y="1225.96" width="211.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="932.50" y="1242.46" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: сброс старых данных</text>
+    </g>
+    <g id="label-40">
+      <rect x="843.98" y="852.50" width="197.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="942.48" y="869.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: документ с версией</text>
+    </g>
+    <g id="label-41">
+      <rect x="204.00" y="1437.06" width="165.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="286.50" y="1453.56" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: запись и версия</text>
+    </g>
+    <g id="label-42">
+      <rect x="428.00" y="1478.50" width="232.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="544.00" y="1495.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R/W: сверка и исправление</text>
+    </g>
+    <g id="label-43">
+      <rect x="726.00" y="741.50" width="148.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="800.00" y="758.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: удалить ключ</text>
+    </g>
+    <g id="label-44">
+      <rect x="1074.00" y="902.10" width="215.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1181.50" y="918.60" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: признаки объявления</text>
+    </g>
+    <g id="label-45">
+      <rect x="1094.00" y="820.91" width="195.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1191.50" y="837.41" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: вектор объявления</text>
+    </g>
+    <g id="label-46">
+      <rect x="1391.00" y="1721.30" width="156.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1469.00" y="1737.80" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: версия модели</text>
+    </g>
+    <g id="label-47">
+      <rect x="247.30" y="1294.50" width="99.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="296.80" y="1311.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: задание</text>
+    </g>
+    <g id="label-48">
+      <rect x="443.80" y="666.50" width="258.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="572.80" y="683.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R/W: оригинал и производные</text>
+    </g>
+    <g id="label-49">
+      <rect x="202.00" y="992.18" width="175.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="289.50" y="1008.68" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: готовность фото</text>
+    </g>
+    <g id="label-50">
+      <rect x="1884.00" y="1244.50" width="205.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1986.50" y="1261.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: по порядку партиции</text>
+    </g>
+    <g id="label-51">
+      <rect x="1847.00" y="1217.30" width="223.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1958.50" y="1233.80" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: история по message_id</text>
+    </g>
+    <g id="label-52">
+      <rect x="1915.00" y="1054.50" width="262.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2046.00" y="1071.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: превью, квитанция, счётчик</text>
+    </g>
+    <g id="label-53">
+      <rect x="1929.00" y="981.46" width="176.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2017.00" y="997.96" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: шлюз получателя</text>
+    </g>
+    <g id="label-54">
+      <rect x="2292.80" y="522.50" width="160.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2372.80" y="539.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">доставить онлайн</text>
+    </g>
+    <g id="label-55">
+      <rect x="1952.00" y="1462.50" width="168.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2036.00" y="1479.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">уведомить офлайн</text>
+    </g>
+    <g id="label-56">
+      <rect x="1439.00" y="1283.50" width="109.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1493.50" y="1300.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: действия</text>
+    </g>
+    <g id="label-57">
+      <rect x="1393.00" y="860.50" width="302.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1544.00" y="877.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: признаки и вектор пользователя</text>
+    </g>
+    <g id="label-58">
+      <rect x="1391.00" y="1605.50" width="178.97" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1480.48" y="1622.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: версия Two-Tower</text>
+    </g>
+    <g id="label-59">
+      <rect x="1577.00" y="1281.04" width="104.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1629.00" y="1297.54" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: события</text>
+    </g>
+    <g id="label-60">
+      <rect x="839.00" y="1196.50" width="204.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="941.00" y="1213.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: история объявлений</text>
+    </g>
+    <g id="label-61">
+      <rect x="1634.50" y="1454.50" width="83.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1676.00" y="1471.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: батчи</text>
+    </g>
+    <g id="label-62">
+      <rect x="912.30" y="1166.50" width="169.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="996.80" y="1183.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">W: отказ обработки</text>
+    </g>
+    <g id="label-63">
+      <rect x="429.10" y="1434.50" width="169.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="513.60" y="1451.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">W: отказ обработки</text>
+    </g>
+    <g id="label-64">
+      <rect x="1385.90" y="1502.50" width="105.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1438.40" y="1519.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: выборка</text>
+    </g>
+    <g id="label-65">
+      <rect x="1150.00" y="1885.50" width="146.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1223.00" y="1902.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: новая версия</text>
+    </g>
+    <g id="label-66">
+      <rect x="1391.00" y="1889.00" width="117.97" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1449.98" y="1905.50" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: Two-Tower</text>
+    </g>
+    <g id="label-67">
+      <rect x="999.50" y="1718.50" width="185.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1092.00" y="1735.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: пакетная выгрузка</text>
+    </g>
+    <g id="label-68">
+      <rect x="996.00" y="1455.70" width="245.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1118.50" y="1472.20" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: новое поколение индекса</text>
+    </g>
+    <g id="label-69">
+      <rect x="1477.00" y="1657.50" width="180.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1567.00" y="1674.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: история действий</text>
+    </g>
+    <g id="label-70">
+      <rect x="1636.00" y="1137.38" width="165.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1718.50" y="1153.88" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: готовые списки</text>
+    </g>
+    <g id="label-71">
+      <rect x="1454.82" y="1222.50" width="139.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1524.32" y="1239.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: справочники</text>
+    </g>
+    <g id="label-72">
+      <rect x="1854.50" y="1193.50" width="195.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="1952.00" y="1210.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: изменения каталога</text>
+    </g>
+    <g id="label-73">
+      <rect x="2284.50" y="1404.50" width="109.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2339.00" y="1421.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: действия</text>
+    </g>
+    <g id="label-74">
+      <rect x="2274.74" y="1313.50" width="248.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2398.74" y="1330.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">R: берём только метаданные</text>
+    </g>
+    <g id="label-75">
+      <rect x="2301.00" y="1432.00" width="252.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2427.00" y="1448.50" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">W: батчи фактов и измерений</text>
+    </g>
+    <g id="label-76">
+      <rect x="2431.00" y="1587.50" width="130.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2496.00" y="1604.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: SQL-отчёты</text>
+    </g>
+    <g id="label-77">
+      <rect x="2172.00" y="1525.14" width="101.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2222.50" y="1541.64" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">scrape: API</text>
+    </g>
+    <g id="label-78">
+      <rect x="2047.00" y="1766.50" width="178.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2136.00" y="1783.00" fill="#613690" font-size="16" font-weight="700" text-anchor="middle">scrape: lag воркеров</text>
+    </g>
+    <g id="label-79">
+      <rect x="2087.00" y="1859.50" width="101.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2137.50" y="1876.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">R: метрики</text>
+    </g>
+    <g id="label-80">
+      <rect x="2404.00" y="1859.50" width="121.00" height="23.0" rx="4" fill="white" fill-opacity=".97" />
+      <text x="2464.50" y="1876.00" fill="#2b425e" font-size="16" font-weight="700" text-anchor="middle">уведомления</text>
+    </g>
+    <text x="36" y="2046" fill="#4e6178" font-size="17" font-weight="400" text-anchor="start">Фоновые записи и чтения подписаны у стрелок; полный список связей — Mermaid в README.</text>
+  </g>
+</svg>

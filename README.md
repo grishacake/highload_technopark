@@ -1454,44 +1454,266 @@ Two-Tower и ALS дополняют друг друга: первая подби
 
 ## 9. Обеспечение надёжности
 
-![Обеспечение надёжности: запросы, фоновые задачи и восстановление](diagrams/reliability.drawio.svg)
+### 9.1. Асинхронные паттерны
 
-### 9.1. Graceful degradation: что продолжает работать
+| Паттерн | Как применяем |
+| --- | --- |
+| Transactional Outbox | Ads API сохраняет объявление и событие в `ad_outbox` одной транзакцией. Debezium читает WAL и публикует изменения в Kafka. Если Kafka временно недоступна, объявление уже сохранено, а индекс обновится позже. Старое событие не затирает новую версию, пропуски исправляет сверка с PostgreSQL (§7.3). |
+| Очередь и повторная доставка (at-least-once) | Kafka подтвердила запись сообщения — «принято», Cassandra сохранила историю — «сохранено». Если воркер упал до фиксации offset, он повторит обработку с тем же `message_id`. В PostgreSQL квитанция в `message_receipts` и изменение счётчика непрочитанных записываются одной транзакцией на шарде участника (§6.3, §7.2). |
+| Независимые потребители | Индексатор, обновление признаков и сброс кэша читают `ad-changes` в своих группах. Если один обработчик отстал, остальные продолжают работу со своих позиций (§8.2). |
+| Топик ошибок (Dead Letter Queue) | Временные ошибки повторяем с задержкой. Необрабатываемое событие фонового воркера сохраняем с причиной и исходной позицией для разбора и повтора. В чате приостанавливаем обработку партиции до исправления, чтобы сохранить порядок. |
 
-Если зависимость не ответила вовремя, ограничиваем только ту функцию, которая от неё зависит. Например, без ранжирования отдаём популярное и свежее, без поиска оставляем карточки по прямой ссылке. Критичную операцию без подтверждения не считаем успешной: это касается входа без проверки SMS и отправки сообщения без ответа Kafka.
+### 9.2. Graceful degradation
 
-| Компонент | Резерв | Что происходит при сбое |
-| --- | --- | --- |
-| ДЦ, балансировщики, API и WebSocket | Три ДЦ, проверки доступности, запас `N+1` у API | DNS исключает ДЦ, оставшиеся принимают трафик (§11.1). WS переподключается и дочитывает историю |
-| PostgreSQL | Синхронная реплика в Москве, асинхронные копии в двух других ДЦ | При потере Москвы переключаем запись на восточную реплику после изоляции старого primary. Последние записи могут не успеть скопироваться |
-| Cassandra | Три копии на ДЦ, `LOCAL_QUORUM` | Если запись недоступна, сообщения остаются в Kafka без статуса «сохранено» |
-| Kafka | Три копии партиции, по одной на ДЦ; для записи нужны две актуальные | Объявление сохраняется с outbox. Новое сообщение без подтверждения Kafka не считаем принятым |
-| OpenSearch | Копия индекса в каждом ДЦ, основной и резервный экземпляр каждого шарда | Поиск недоступен, карточки по ссылке и чат работают |
-| Redis | Мастер и реплика на ДЦ | Карточки читаем из PostgreSQL с ограничением нагрузки. Без проверки SMS или дедупликации не подтверждаем вход или отправку |
-| Tarantool и ранжирование | Реплики признаков, предыдущая версия модели | Лента показывает популярное и свежее из Redis |
-| Ceph и CDN | Фото в двух ДЦ, оригиналы с EC 8+3 (§11.2) | Читаем со второй площадки. Если недоступен и origin, CDN отдаёт фото, которые уже закэшировал |
-| ClickHouse и обучение | Реплики в Москве, резервная копия кластеров в Екатеринбурге (§11.3) | Отчёты и переобучение ждут; лента работает на текущей модели |
+**Лента и поиск.** Без ранжирования или признаков лента отдаёт популярное и свежее из Redis. Если недоступен OpenSearch, поиск сообщает об ошибке; карточки по прямым ссылкам и чат остаются доступны. При сбое обучения продолжаем использовать последнюю готовую модель.
 
-### 9.2. Асинхронные паттерны
+**Карточки и фото.** Если кэш карточек недоступен, детали читаем из PostgreSQL с ограничением нагрузки. Статус объявления и при попадании в кэш проверяем на `primary`. При недоступности Ceph читаем фото со второй площадки; если обе недоступны, CDN ещё может отдать закэшированные версии.
 
-- **Объявления — Transactional Outbox.** Объявление и outbox пишем одной транзакцией. Если сервис упал после записи, Debezium дочитает событие. Старое событие не перезапишет свежую версию, а пропуски исправит сверка PostgreSQL с OpenSearch (§7.3).
-- **Чат — очередь с повторной доставкой (at-least-once).** Kafka подтвердила запись — «принято», Cassandra подтвердила сохранение — «сохранено». Воркер фиксирует offset после обработки. При сбое до этого событие придёт ещё раз; обработка по тому же `message_id` не создаёт дубль в истории и не увеличивает счётчик повторно (§7.2).
+**Критичные операции.** Без проверки SMS вход не подтверждаем. Без дедупликации или подтверждения записи в Kafka не выдаём «принято». Если после приёма недоступна Cassandra, воркер не фиксирует offset и повторяет запись; «сохранено» появится после записи истории.
 
-### 9.3. Как переключаемся и восстанавливаем данные
+### 9.3. Переключение и восстановление
 
-Неисправный экземпляр исключаем по проверке доступности. При отказе основного PostgreSQL в Москве Patroni переключает запись на синхронную реплику. При релизе сначала снимаем экземпляр с трафика, потом даём ему закончить активные запросы [17, 18].
-
-Резервные копии PostgreSQL с архивом WAL, Cassandra и ClickHouse храним в Ceph в другом ДЦ. Раз в месяц проверяем восстановление (§6.7). Следим за ошибками, задержкой и отставанием потребителей Kafka.
+При отказе экземпляра убираем его из балансировки, при отказе ДЦ DNS перестаёт направлять туда новые подключения. При релизе даём снятому с трафика экземпляру закончить активные запросы [17, 18]. Синхронная реплика PostgreSQL позволяет переключить запись при отказе основного узла в Москве; при потере всего ДЦ асинхронная копия может отставать. Бэкапы храним в другом ДЦ и раз в месяц проверяем восстановление (§6.5–6.7). [Схема надёжности](diagrams/reliability.drawio.svg).
 
 ## 10. Схема проекта
 
-![Схема проекта](diagrams/project_schema.drawio.svg)
+[Открыть полноразмерную схему (SVG)](diagrams/project_schema.svg)
 
-**Как читать.** Рамка — зона ответственности, блок внутри — API, компонент сервиса или хранилище. Онлайн отвечает клиенту, фон обрабатывает события и готовит данные. Стрелка идёт от вызывающего компонента к получателю: `R` — чтение, `W` — запись, `R/W` — оба действия. Пунктир обозначает связь с Kafka или фоновую операцию; одинаковые метки в квадратных скобках ведут к одному и тому же блоку.
+![Схема проекта: онлайн, Kafka, фоновые обработчики, обучение, DWH и мониторинг](diagrams/project_schema.svg)
 
-**Вход.** DNS возвращает адрес ДЦ; VIP/IPVS распределяет соединения между NGINX. NGINX направляет запрос в API нужной зоны. Сервисы обращаются друг к другу по внутренней сети (§4). Фото идут через CDN и Ceph.
+**Как читать.** Рамки показывают, за что отвечает сервис или контур. Сплошная стрелка идёт от вызывающего компонента к получателю, пунктир показывает поток данных от источника к обработчику. `R` — чтение, `W` — запись, `R/W` — обе операции. NGINX показан одним входом в онлайн-контур; он выбирает API по домену и пути (§4).
 
-**DWH.** Загрузчик читает Kafka и пишет факты и измерения в отдельный ClickHouse DWH. Аналитики читают витрины; пользовательские API в DWH не ходят (§5.6). `ClickHouse Events` на схеме — отдельное хранилище истории для ML.
+**Фото.** Клиент загружает оригинал в Ceph по подписанному URL. После проверки объекта Ads API фиксирует метаданные и событие в outbox. Debezium публикует задание в Kafka, воркер пишет производные версии в Ceph и отмечает готовность. CDN при промахе читает готовую версию из Ceph.
+
+**DWH.** Загрузчик читает Kafka и пишет данные батчами в ClickHouse DWH. Аналитики читают витрины через chproxy. В DWH попадают метаданные сообщений, без текста (§5.6). ClickHouse Events — отдельное хранилище истории для рекомендаций и обучения.
+
+<details>
+<summary>Схема в Mermaid</summary>
+
+```mermaid
+%%{init: {"flowchart":{"defaultRenderer":"elk","htmlLabels":false,"curve":"linear","nodeSpacing":45,"rankSpacing":76},"theme":"base","themeVariables":{"fontFamily":"Arial, sans-serif","fontSize":"16px","lineColor":"#526176","edgeLabelBackground":"#ffffff"}}}%%
+flowchart TB
+    CLIENT["Клиент: веб / мобильное приложение"]
+    SMS["SMS-провайдер"]
+    PUSH["Push-провайдер"]
+
+    subgraph ENTRY["Вход"]
+        DNS["PowerDNS / GeoDNS<br/>выбор доступного ДЦ"]
+        VIP["VIP / VRRP<br/>резервирование адреса"]
+        IPVS["IPVS · L4<br/>распределение TCP"]
+        NGINX["NGINX · L7<br/>TLS и маршрутизация"]
+        WEB["Next.js<br/>серверный рендеринг"]
+        CDN["CDN / Anycast<br/>кэш фото и статики"]
+    end
+
+    subgraph ONLINE["Онлайн-контур"]
+        subgraph ACC["Аккаунты и избранное"]
+            AUTH["Auth API<br/>вход и сессии"]
+            FAV["Favorites API<br/>пользователь и объявления"]
+            MAIN[("PostgreSQL main<br/>users, sessions, favorites, справочники")]
+            RED_AUTH[("Redis · SMS-коды")]
+        end
+
+        subgraph CATALOG["Объявления и фото"]
+            ADS["Ads API<br/>карточки, публикация, загрузка фото"]
+            PG_ADS[("PostgreSQL ads<br/>ads, ad_photos, ad_outbox")]
+            RED_CARD[("Redis · кэш деталей карточек")]
+        end
+
+        subgraph SEARCH["Поиск"]
+            SEARCH_API["Search API<br/>запрос и фильтры"]
+            TEXT_IDX[("OpenSearch · search_index<br/>текст и данные карточек")]
+        end
+
+        subgraph RECS["Рекомендации"]
+            FEED["Feed API<br/>отбор и пагинация"]
+            RANK["CatBoost Ranker · CPU<br/>оценка кандидатов"]
+            VEC_IDX[("OpenSearch · ad_vectors<br/>ANN / HNSW")]
+            FEATURES[("Tarantool<br/>признаки и векторы пользователей")]
+            RED_FEED[("Redis · лента<br/>кэш, популярное и кандидаты ALS")]
+        end
+
+        subgraph CHAT["Чат"]
+            CHAT_API["Chat API<br/>приём и история"]
+            WS["WebSocket-шлюз<br/>связь с клиентом"]
+            MSG_HIST[("Cassandra<br/>история сообщений")]
+            PG_CHAT[("PostgreSQL chats<br/>диалоги, участники, квитанции")]
+            RED_CHAT[("Redis · dedup и online")]
+        end
+
+        subgraph EVENTS["События клиента"]
+            EVENT_API["Events API<br/>пакеты показов и действий"]
+        end
+    end
+
+    PHOTO[("Ceph S3 · оригиналы и версии фото")]
+
+    CDC["Debezium<br/>CDC и outbox"]
+
+    subgraph BUS["Kafka · общие потоки"]
+        K_AD[[ad-changes]]
+        K_PHOTO[["Задания обработки фото"]]
+        K_CHAT[[message-delivery]]
+        K_REC[[rec-events]]
+        K_CDC[["CDC · изменения справочников DWH"]]
+        K_DLQ[["DLQ · топик ошибок"]]
+    end
+
+    subgraph BG["Фоновые обработчики"]
+        subgraph CATALOG_BG["Каталог и фото"]
+            INDEXER["Индексатор поиска"]
+            RECONCILE["CronJob сверки"]
+            INVALIDATE["Сброс кэша карточек"]
+            PHOTO_WORKER["Воркер фото · libvips"]
+        end
+
+        subgraph FEED_BG["Потоковые признаки и история"]
+            AD_FEATURES["Обработчик признаков объявления"]
+            USER_FEATURES["Обработчик признаков пользователя"]
+            EVENT_LOADER["Загрузчик истории для ML"]
+            EVENTS_DB[("ClickHouse Events<br/>история для обучения")]
+        end
+
+        subgraph CHAT_BG["Доставка сообщений"]
+            MESSAGE_WORKER["Воркер чата<br/>запись, затем доставка"]
+        end
+    end
+
+    subgraph ML["Офлайн-обучение"]
+        TRAIN["Обучение<br/>Two-Tower на GPU, CatBoost на CPU"]
+        EMBED["Пакетный пересчёт<br/>векторов объявлений"]
+        LISTS["Популярное и кандидаты ALS"]
+        MODEL[("Ceph S3 · версии моделей")]
+    end
+
+    subgraph DWH_ZONE["DWH и отчёты"]
+        DWH_LOADER["Загрузчик DWH<br/>события и справочники"]
+        DWH_DB[("ClickHouse DWH<br/>staging → факты и измерения → витрины")]
+        BI["Аналитики / BI<br/>запросы через chproxy"]
+    end
+
+    subgraph MON["Мониторинг"]
+        PROM["Prometheus<br/>ошибки, задержка, lag"]
+        GRAF["Grafana"]
+        ALERT["Alertmanager"]
+    end
+
+    %% Вход и медиа
+    CLIENT -->|"DNS: адрес ДЦ"| DNS
+    CLIENT -->|"HTTPS / WSS в выбранный ДЦ"| VIP
+    VIP --> IPVS --> NGINX
+    NGINX -->|"маршрут по домену и пути"| ONLINE
+    NGINX -->|"HTTPS: веб-страницы"| WEB
+    WEB -->|"R: данные объявлений"| ADS
+    CLIENT -->|"R: фото и статика"| CDN
+    CDN -->|"R: версии фото при промахе"| PHOTO
+    CLIENT -->|"W: PUT по подписанному URL"| PHOTO
+
+    %% Онлайн-операции
+    AUTH -->|"R/W: аккаунт, сессия"| MAIN
+    AUTH -->|"R/W: код и попытки"| RED_AUTH
+    AUTH -->|"отправить код"| SMS
+    FAV -->|"R/W: список"| MAIN
+    FAV -->|"R: карточки по ID"| ADS
+    ADS -->|"R/W: статус и метаданные"| PG_ADS
+    ADS -->|"R/W: детали карточки"| RED_CARD
+    ADS -->|"R: HEAD оригинала"| PHOTO
+    SEARCH_API -->|"R: текст и фильтры"| TEXT_IDX
+    FEED -->|"R: ближайшие кандидаты"| VEC_IDX
+    FEED -->|"R: признаки пачкой"| FEATURES
+    FEED -->|"R: кандидаты; R/W: кэш"| RED_FEED
+    FEED -->|"R: карточки и статусы"| ADS
+    FEED -->|"gRPC: оценки кандидатов"| RANK
+    MODEL -.->|"R: загрузка модели"| RANK
+    CHAT_API -->|"R/W: диалоги и отметки"| PG_CHAT
+    CHAT_API -->|"R: страница истории"| MSG_HIST
+    CHAT_API -->|"R/W: ключ повтора"| RED_CHAT
+    WS -->|"R/W: присутствие"| RED_CHAT
+    CHAT_API -.->|"W: сообщение по chat_id"| K_CHAT
+    EVENT_API -.->|"W: пачка по user_id"| K_REC
+
+    %% Фоновые потоки
+    PG_ADS -.->|"R: WAL / outbox"| CDC
+    MAIN -.->|"R: WAL аккаунтов"| CDC
+    PG_CHAT -.->|"R: WAL диалогов"| CDC
+    CDC -.->|"W: версия объявления"| K_AD
+    CDC -.->|"W: задание по photo_id"| K_PHOTO
+    CDC -.->|"W: изменения для справочников"| K_CDC
+    K_AD -.->|"R: обновления"| INDEXER
+    K_AD -.->|"R: изменения"| AD_FEATURES
+    K_AD -.->|"R: сброс старых данных"| INVALIDATE
+    INDEXER -->|"W: документ с версией"| TEXT_IDX
+    RECONCILE -->|"R: запись и версия"| PG_ADS
+    RECONCILE -->|"R/W: сверка и исправление"| TEXT_IDX
+    INVALIDATE -->|"W: удалить ключ"| RED_CARD
+    AD_FEATURES -->|"W: признаки объявления"| FEATURES
+    AD_FEATURES -->|"W: вектор объявления"| VEC_IDX
+    MODEL -.->|"R: версия модели"| AD_FEATURES
+    K_PHOTO -.->|"R: задание"| PHOTO_WORKER
+    PHOTO_WORKER -->|"R/W: оригинал и производные"| PHOTO
+    PHOTO_WORKER -->|"W: готовность фото"| PG_ADS
+
+    K_CHAT -.->|"R: по порядку партиции"| MESSAGE_WORKER
+    MESSAGE_WORKER -->|"W: история по message_id"| MSG_HIST
+    MESSAGE_WORKER -->|"W: превью, квитанция, счётчик"| PG_CHAT
+    MESSAGE_WORKER -->|"R: шлюз получателя"| RED_CHAT
+    MESSAGE_WORKER -.->|"доставить онлайн"| WS
+    MESSAGE_WORKER -.->|"уведомить офлайн"| PUSH
+    K_REC -.->|"R: действия"| USER_FEATURES
+    USER_FEATURES -->|"W: признаки и вектор пользователя"| FEATURES
+    MODEL -.->|"R: версия Two-Tower"| USER_FEATURES
+    K_REC -.->|"R: события"| EVENT_LOADER
+    K_AD -.->|"R: история объявлений"| EVENT_LOADER
+    EVENT_LOADER -->|"W: батчи"| EVENTS_DB
+    INDEXER -.->|"W: отказ обработки"| K_DLQ
+    PHOTO_WORKER -.->|"W: отказ обработки"| K_DLQ
+
+    %% Обучение, DWH и наблюдаемость
+    EVENTS_DB -.->|"R: выборка"| TRAIN
+    TRAIN -->|"W: новая версия"| MODEL
+    MODEL -.->|"R: Two-Tower"| EMBED
+    PG_ADS -.->|"R: пакетная выгрузка"| EMBED
+    EMBED -->|"W: новое поколение индекса"| VEC_IDX
+    EVENTS_DB -.->|"R: история действий"| LISTS
+    LISTS -->|"W: готовые списки"| RED_FEED
+    K_CDC -.->|"R: справочники"| DWH_LOADER
+    K_AD -.->|"R: изменения каталога"| DWH_LOADER
+    K_REC -.->|"R: действия"| DWH_LOADER
+    K_CHAT -.->|"R: берём только метаданные"| DWH_LOADER
+    DWH_LOADER -->|"W: батчи фактов и измерений"| DWH_DB
+    BI -->|"R: SQL-отчёты"| DWH_DB
+    ONLINE -.->|"scrape: API"| PROM
+    BG -.->|"scrape: lag воркеров"| PROM
+    GRAF -->|"R: метрики"| PROM
+    PROM -->|"уведомления"| ALERT
+
+    classDef storage fill:#ecfdf5,stroke:#167564,color:#13283d
+    classDef topic fill:#fff7ed,stroke:#a55417,color:#13283d
+    classDef worker fill:#f5f3ff,stroke:#6845a5,color:#13283d
+    classDef api fill:#eff6ff,stroke:#2a5d9c,color:#13283d
+    class MAIN,RED_AUTH,PG_ADS,RED_CARD,TEXT_IDX,VEC_IDX,FEATURES,RED_FEED,MSG_HIST,PG_CHAT,RED_CHAT,PHOTO,EVENTS_DB,MODEL,DWH_DB storage
+    class K_AD,K_PHOTO,K_CHAT,K_REC,K_CDC,K_DLQ topic
+    class CDC,INDEXER,RECONCILE,INVALIDATE,PHOTO_WORKER,AD_FEATURES,USER_FEATURES,EVENT_LOADER,MESSAGE_WORKER,TRAIN,EMBED,LISTS,DWH_LOADER worker
+    class AUTH,FAV,ADS,SEARCH_API,FEED,RANK,CHAT_API,WS,EVENT_API api
+    style ENTRY fill:#f4f8ff,stroke:#a6bad6
+    style ONLINE fill:#eef5ff,stroke:#a6bad6
+    style ACC fill:#f8fbff,stroke:#a6bad6
+    style CATALOG fill:#f8fbff,stroke:#a6bad6
+    style SEARCH fill:#f8fbff,stroke:#a6bad6
+    style RECS fill:#f8fbff,stroke:#a6bad6
+    style CHAT fill:#f8fbff,stroke:#a6bad6
+    style EVENTS fill:#f8fbff,stroke:#a6bad6
+    style BUS fill:#fffaf0,stroke:#d4ad72
+    style BG fill:#f6f1ff,stroke:#beb0da
+    style CATALOG_BG fill:#fcfaff,stroke:#beb0da
+    style FEED_BG fill:#fcfaff,stroke:#beb0da
+    style CHAT_BG fill:#fcfaff,stroke:#beb0da
+    style ML fill:#f6f1ff,stroke:#beb0da
+    style DWH_ZONE fill:#f0fbf7,stroke:#9fcfc0
+    style MON fill:#f5f7fa,stroke:#b7c1d0
+```
+
+</details>
 
 ## 11. Список серверов
 
